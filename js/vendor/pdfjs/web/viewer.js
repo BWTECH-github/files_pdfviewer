@@ -190,7 +190,8 @@ var defaultOptions = {
     kind: OptionKind.API
   },
   isEvalSupported: {
-    value: true,
+    // owncloud.online: Vorgabe false (CVE-2024-4367), js/workersrc.js setzt es ebenso
+    value: false,
     kind: OptionKind.API
   },
   maxImageSize: {
