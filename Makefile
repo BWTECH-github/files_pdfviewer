@@ -60,6 +60,17 @@ rebuild-pdfjs:
 	cd vendor/pdfjs && gulp generic-legacy
 	mkdir -p js/vendor
 	mv vendor/pdfjs/build/generic-legacy js/vendor/pdfjs
+	$(MAKE) harden-pdfjs
+
+# Was der pdf.js-Bau mitbringt, aber nicht ausgeliefert wird (seit 2.0.13, CVE-2024-4367):
+# die eigenständige Betrachterseite samt Debugger und Beispiel-PDF. Sie war direkt aufrufbar
+# und lud PDFs ohne die Absicherung aus js/workersrc.js. Dazu eval für Schriften standardmäßig
+# aus. Bricht ab, wenn die Vorgabe in viewer.js nicht mehr zu finden ist (neue pdf.js-Version).
+.PHONY: harden-pdfjs
+harden-pdfjs:
+	rm -f js/vendor/pdfjs/web/viewer.html js/vendor/pdfjs/web/debugger.js js/vendor/pdfjs/web/compressed.tracemonkey-pldi-09.pdf
+	perl -0pi -e 's#(isEvalSupported:\s*\{\s*)value:\s*true#$${1}// owncloud.online: Vorgabe false (CVE-2024-4367), js/workersrc.js setzt es ebenso\n    value: false#' js/vendor/pdfjs/web/viewer.js
+	grep -Pzq 'isEvalSupported:\s*\{\s*(//[^\n]*\n\s*)?value:\s*false' js/vendor/pdfjs/web/viewer.js
 
 
 # Builds the source and appstore package
